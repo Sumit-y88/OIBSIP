@@ -1,0 +1,13 @@
+{
+  "name": "pizza-delivery-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MERN Stack Pizza Delivery Platform with Razorpay (Test Mode)",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "server:start": "npm --prefix server start",
+    "server:test": "npm --prefix server test",
+    "server:seed": "npm --prefix server run seed",
+    "server:lint": "npm --prefix server run lint"
+  }
+}

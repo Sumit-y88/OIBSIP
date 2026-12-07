@@ -8,6 +8,10 @@
     "server:start": "npm --prefix server start",
     "server:test": "npm --prefix server test",
     "server:seed": "npm --prefix server run seed",
-    "server:lint": "npm --prefix server run lint"
+    "server:lint": "npm --prefix server run lint",
+    "client": "npm --prefix client run dev",
+    "client:build": "npm --prefix client run build",
+    "client:test": "npm --prefix client test",
+    "client:lint": "npm --prefix client run lint"
   }
 }

@@ -59,7 +59,7 @@ const checkoutSchema = z
 
 const idParamSchema = z.object({ id: objectIdSchema }).strict();
 
-router.get('/varieties', ...customerGuard, inventoryController.getVarieties);
+router.get('/varieties', inventoryController.getVarieties);
 router.get('/inventory/options', ...customerGuard, inventoryController.getOptions);
 
 router.post('/orders/quote', ...customerGuard, validate({ body: quoteSchema }), orderController.quote);

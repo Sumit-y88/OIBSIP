@@ -20,7 +20,9 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
-  EMAIL_FROM: z.string().default('Pizza App <no-reply@pizzaapp.test>'),
+  EMAIL_FROM: z.string().default('Pizza App <onboarding@resend.dev>'),
+  RESEND_API: z.string().optional().default(''),
+  RESEND_API_KEY: z.string().optional().default(''),
   ADMIN_ALERT_EMAIL: z.string().email().optional().or(z.literal('')).default(''),
   ADMIN_SEED_EMAIL: z.string().email().default('admin@pizzaapp.test'),
   ADMIN_SEED_PASSWORD: z.string().min(8).default('ChangeMe123'),
@@ -39,7 +41,11 @@ function loadEnv() {
       .join('; ');
     throw new Error(`Invalid environment configuration: ${formatted}`);
   }
-  return parsed.data;
+  const data = parsed.data;
+  return {
+    ...data,
+    RESEND_KEY: data.RESEND_API_KEY || data.RESEND_API || '',
+  };
 }
 
 module.exports = loadEnv();

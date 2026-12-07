@@ -126,7 +126,7 @@ export default function AdminOrdersPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
-          className="border border-charcoal-900/20 bg-white px-3.5 py-2 text-sm w-60 focus:border-tomato-600 focus:outline-none"
+          className="border border-charcoal-900/20 bg-white px-3.5 py-2 text-sm w-full sm:w-60 focus:border-tomato-600 focus:outline-none"
         />
 
         <select
@@ -135,7 +135,7 @@ export default function AdminOrdersPage() {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="border border-charcoal-900/20 bg-white px-3 py-2 text-sm focus:border-tomato-600 focus:outline-none"
+          className="border border-charcoal-900/20 bg-white px-3 py-2 text-sm w-full sm:w-auto focus:border-tomato-600 focus:outline-none"
         >
           <option value="">All Paid Statuses</option>
           <option value="ORDER_RECEIVED">Order Received</option>
@@ -164,7 +164,7 @@ export default function AdminOrdersPage() {
         ) : orders.length === 0 ? (
           <div className="p-6 text-sm text-charcoal-700">No orders found.</div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-charcoal-950 text-cream-100 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3.5">Order #</th>

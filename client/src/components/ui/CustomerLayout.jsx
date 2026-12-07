@@ -16,17 +16,17 @@ export default function CustomerLayout() {
   };
 
   const navClass = ({ isActive }) =>
-    `relative px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${
+    `relative px-2 sm:px-3 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.18em] transition-colors ${
       isActive ? 'text-mustard-400' : 'text-cream-200/75 hover:text-cream-100'
     }`;
 
   return (
     <div className="min-h-screen flex flex-col bg-cream-100 bg-paper-grain text-charcoal-900">
       <header className="sticky top-0 z-40 border-b border-cream-200/10 bg-charcoal-950 text-cream-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
           <BrandMark to="/dashboard" theme="dark" />
 
-          <nav className="flex items-center gap-1 sm:gap-4">
+          <nav className="hidden md:flex items-center gap-4">
             <NavLink to="/dashboard" className={navClass}>
               {({ isActive }) => (
                 <span className="inline-flex flex-col items-center">
@@ -56,9 +56,7 @@ export default function CustomerLayout() {
                       {totalCount}
                     </span>
                   )}
-                  {isActive && (
-                    <span className="sr-only">(current)</span>
-                  )}
+                  {isActive && <span className="sr-only">(current)</span>}
                 </span>
               )}
             </NavLink>
@@ -66,23 +64,43 @@ export default function CustomerLayout() {
 
           <div className="flex items-center gap-3 text-xs">
             {user?.name && (
-              <span className="hidden md:inline uppercase tracking-wider text-cream-200/70">
+              <span className="hidden lg:inline uppercase tracking-wider text-cream-200/70">
                 {user.name}
               </span>
             )}
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 border border-cream-200/20 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-cream-100 hover:border-tomato-500 hover:text-tomato-400 transition-colors focus:outline-none focus:ring-2 focus:ring-tomato-500"
+              className="inline-flex items-center gap-1.5 border border-cream-200/20 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-cream-100 hover:border-tomato-500 hover:text-tomato-400 transition-colors focus:outline-none focus:ring-2 focus:ring-tomato-500"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Logout</span>
             </button>
           </div>
         </div>
+
+        {/* Clean Mobile Sub-Nav */}
+        <nav className="md:hidden grid grid-cols-3 border-t border-cream-200/10 bg-charcoal-900 text-center">
+          <NavLink to="/dashboard" className={navClass}>
+            Menu
+          </NavLink>
+          <NavLink to="/build" className={navClass}>
+            Studio
+          </NavLink>
+          <NavLink to="/cart" className={navClass}>
+            <span className="inline-flex items-center justify-center gap-1.5">
+              <span>Cart</span>
+              {totalCount > 0 && (
+                <span className="inline-flex items-center justify-center rounded-full bg-tomato-600 text-cream-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
+                  {totalCount}
+                </span>
+              )}
+            </span>
+          </NavLink>
+        </nav>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-10">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-10">
         <Outlet />
       </main>
 

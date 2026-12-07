@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowRight, Flame, ShoppingBag, Sparkles } from 'lucide-react';
+import { ArrowRight, Flame, Menu, ShoppingBag, Sparkles, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { customerApi } from '../../api/endpoints';
 import { useAuth } from '../../context/AuthContext';
@@ -40,6 +40,7 @@ const CRAFT_PILLARS = [
 export default function HomePage() {
   const [varieties, setVarieties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated } = useAuth();
   const { addItem, totalCount } = useCart();
   const navigate = useNavigate();
@@ -122,8 +123,8 @@ export default function HomePage() {
   return (
     <div ref={rootRef} className="min-h-screen flex flex-col bg-cream-100 text-charcoal-900">
       {/* Editorial Topbar */}
-      <header className="sticky top-0 z-40 border-b border-cream-200/10 bg-charcoal-950/90 backdrop-blur-md text-cream-100">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 border-b border-cream-200/10 bg-charcoal-950/95 backdrop-blur-md text-cream-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
           <BrandMark to="/" theme="dark" />
 
           <nav className="hidden md:flex items-center gap-8 text-xs font-semibold uppercase tracking-[0.18em] text-cream-200/80">
@@ -141,19 +142,19 @@ export default function HomePage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3 text-sm">
+          <div className="flex items-center gap-2 sm:gap-3 text-sm">
             {isAuthenticated ? (
               <>
                 <Link
                   to="/cart"
-                  className="inline-flex items-center gap-2 border border-cream-200/20 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-cream-100 hover:border-mustard-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 border border-cream-200/20 px-3 sm:px-4 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cream-100 hover:border-mustard-400 transition-colors"
                 >
                   <ShoppingBag className="h-3.5 w-3.5" />
-                  <span>Cart {totalCount > 0 ? `(${totalCount})` : ''}</span>
+                  <span>Cart{totalCount > 0 ? ` (${totalCount})` : ''}</span>
                 </Link>
                 <Link
                   to="/dashboard"
-                  className="bg-tomato-600 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500 transition-colors"
+                  className="bg-tomato-600 px-3.5 sm:px-5 py-2 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500 transition-colors"
                 >
                   Dashboard
                 </Link>
@@ -162,20 +163,66 @@ export default function HomePage() {
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 text-xs font-semibold uppercase tracking-wider text-cream-200 hover:text-white transition-colors"
+                  className="hidden sm:inline-block px-4 py-2 text-xs font-semibold uppercase tracking-wider text-cream-200 hover:text-white transition-colors"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="bg-tomato-600 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500 transition-colors"
+                  className="bg-tomato-600 px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500 transition-colors"
                 >
                   Order Now
                 </Link>
               </>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center border border-cream-200/20 p-2 text-cream-100 hover:border-mustard-400"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <nav className="md:hidden border-t border-cream-200/10 bg-charcoal-950 px-5 py-4 flex flex-col gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-cream-200">
+            <a
+              href="#menu"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 border-b border-cream-200/10 hover:text-mustard-400"
+            >
+              Signature Pies
+            </a>
+            <a
+              href="#craft"
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 border-b border-cream-200/10 hover:text-mustard-400"
+            >
+              The Craft
+            </a>
+            <Link
+              to={isAuthenticated ? '/build' : '/register'}
+              onClick={() => setMobileMenuOpen(false)}
+              className="py-2 border-b border-cream-200/10 hover:text-mustard-400"
+            >
+              Pizza Studio
+            </Link>
+            {!isAuthenticated && (
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-2 text-mustard-400"
+              >
+                Sign In
+              </Link>
+            )}
+          </nav>
+        )}
       </header>
 
       {/* HERO SECTION — Charcoal Editorial + 3D Three.js Centerpiece */}
@@ -199,7 +246,7 @@ export default function HomePage() {
                 <span>Oak-Fired · Hand-Stretched · Live Tracked</span>
               </div>
 
-              <h1 className="hero-reveal font-display text-5xl sm:text-7xl xl:text-[5.5rem] font-bold leading-[0.94] tracking-tight">
+              <h1 className="hero-reveal font-display text-[2.65rem] sm:text-6xl md:text-7xl xl:text-[5.5rem] font-bold leading-[0.94] tracking-tight">
                 Fire. Flour.{' '}
                 <span className="block italic font-normal text-tomato-500">
                   Forty-Eight
@@ -213,11 +260,11 @@ export default function HomePage() {
                 table.
               </p>
 
-              <div className="hero-reveal flex flex-wrap items-center gap-4 pt-2">
+              <div className="hero-reveal flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4 pt-2">
                 <MagneticButton
                   as="a"
                   href="#menu"
-                  className="inline-flex items-center gap-3 bg-tomato-600 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500"
+                  className="inline-flex items-center justify-center gap-3 bg-tomato-600 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-500"
                 >
                   <span>Explore the Menu</span>
                   <ArrowRight className="h-4 w-4" />
@@ -225,7 +272,7 @@ export default function HomePage() {
 
                 <Link
                   to={isAuthenticated ? '/build' : '/register'}
-                  className="inline-flex items-center gap-2 border border-cream-200/30 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-cream-100 hover:border-mustard-400 hover:text-mustard-400 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 border border-cream-200/30 px-7 py-4 text-sm font-semibold uppercase tracking-wider text-cream-100 hover:border-mustard-400 hover:text-mustard-400 transition-colors"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>{isAuthenticated ? 'Build Custom Pie' : 'Create Account'}</span>
@@ -233,7 +280,7 @@ export default function HomePage() {
               </div>
 
               {/* Editorial Stats Row */}
-              <div className="hero-reveal grid grid-cols-3 gap-6 pt-6 border-t border-cream-200/15 max-w-lg">
+              <div className="hero-reveal grid grid-cols-3 gap-3 sm:gap-6 pt-6 border-t border-cream-200/15 max-w-lg">
                 <div>
                   <p className="font-display text-2xl sm:text-3xl font-bold text-cream-100 tabular-nums">
                     90s

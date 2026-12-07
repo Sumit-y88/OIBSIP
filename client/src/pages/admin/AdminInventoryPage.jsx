@@ -155,7 +155,7 @@ export default function AdminInventoryPage() {
         {loading ? (
           <div className="p-6 text-sm text-charcoal-700">Loading inventory...</div>
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[660px] text-left text-sm">
             <thead className="bg-charcoal-950 text-cream-100 text-[11px] uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3.5">Name</th>

@@ -20,9 +20,13 @@
     overflow: hidden;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-cream-100 text-charcoal-900 font-sans;
-    overflow-x: hidden;
   }
 
   h1,

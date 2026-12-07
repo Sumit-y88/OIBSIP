@@ -97,7 +97,7 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 self-end sm:self-center">
+              <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-charcoal-900/10">
                 <div className="flex items-center border border-charcoal-900/20 bg-white">
                   <button
                     type="button"

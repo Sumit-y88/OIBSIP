@@ -265,9 +265,9 @@ export default function PizzaBuilderPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Selection Panel */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 order-2 lg:order-1 space-y-6">
           {/* Step Tabs */}
-          <div className="grid grid-cols-4 border border-charcoal-900/15 bg-cream-50 divide-x divide-charcoal-900/15">
+          <div className="grid grid-cols-2 sm:grid-cols-4 border border-charcoal-900/15 bg-cream-50 divide-x divide-y sm:divide-y-0 divide-charcoal-900/15">
             {STEPS.map((s) => {
               const isCurrent = s.id === step;
               const isDone = s.id < step;
@@ -430,7 +430,7 @@ export default function PizzaBuilderPage() {
         </div>
 
         {/* Right: Visual Pizza Preview + Live Ticket */}
-        <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+        <div className="lg:col-span-5 order-1 lg:order-2 space-y-5 lg:sticky lg:top-24">
           <PizzaVisualStage
             base={selectedBase}
             sauce={selectedSauce}

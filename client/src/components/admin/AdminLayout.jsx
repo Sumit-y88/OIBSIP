@@ -21,16 +21,16 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-cream-100 text-charcoal-900">
-      <aside className="w-full md:w-64 bg-charcoal-950 text-cream-100 p-6 flex flex-col justify-between shrink-0 border-b md:border-b-0 md:border-r border-charcoal-800">
-        <div className="space-y-8">
-          <div className="space-y-2">
+      <aside className="w-full md:w-64 bg-charcoal-950 text-cream-100 p-4 sm:p-6 flex flex-col justify-between shrink-0 border-b md:border-b-0 md:border-r border-charcoal-800">
+        <div className="space-y-4 md:space-y-8">
+          <div className="flex items-center justify-between md:block space-y-0 md:space-y-2">
             <BrandMark to="/admin/orders" theme="dark" />
-            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-mustard-400 pt-1">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-mustard-400 md:pt-1">
               Operations Console
             </p>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="grid grid-cols-2 md:grid-cols-1 gap-2 md:gap-1">
             <NavLink to="/admin/orders" className={linkClass}>
               <ClipboardList className="h-4 w-4" />
               <span>Orders</span>
@@ -42,7 +42,7 @@ export default function AdminLayout() {
           </nav>
         </div>
 
-        <div className="mt-8 pt-4 border-t border-cream-200/10 flex items-center justify-between gap-2 text-xs">
+        <div className="mt-4 md:mt-8 pt-4 border-t border-cream-200/10 flex items-center justify-between gap-2 text-xs">
           <span className="text-cream-200/70 truncate">{adminUser?.email}</span>
           <button
             type="button"

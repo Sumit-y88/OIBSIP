@@ -225,8 +225,8 @@ export default function HomePage() {
         )}
       </header>
 
-      {/* HERO SECTION — Charcoal Editorial + 3D Three.js Centerpiece */}
-      <section className="relative overflow-hidden bg-charcoal-950 text-cream-100 pt-10 pb-20 sm:pt-14 sm:pb-28">
+      {/* HERO SECTION — Charcoal Editorial + Photorealistic Pizza Stage */}
+      <section className="relative overflow-hidden bg-charcoal-950 text-cream-100 pt-8 pb-14 sm:pt-12 sm:pb-20 lg:pt-14 lg:pb-24">
         {/* Subtle warm oven glow */}
         <div
           aria-hidden="true"
@@ -238,15 +238,15 @@ export default function HomePage() {
         />
 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-6 items-center">
             {/* Left Editorial Typography */}
-            <div className="lg:col-span-7 space-y-7">
+            <div className="md:col-span-7 space-y-5 lg:space-y-7">
               <div className="hero-reveal inline-flex items-center gap-3 border-b border-cream-200/20 pb-2 text-xs uppercase tracking-[0.22em] text-mustard-400">
                 <Flame className="h-3.5 w-3.5 text-tomato-500" />
                 <span>Oak-Fired · Hand-Stretched · Live Tracked</span>
               </div>
 
-              <h1 className="hero-reveal font-display text-[2.65rem] sm:text-6xl md:text-7xl xl:text-[5.5rem] font-bold leading-[0.94] tracking-tight">
+              <h1 className="hero-reveal font-display text-[2.65rem] sm:text-5xl md:text-6xl xl:text-[5.5rem] font-bold leading-[0.94] tracking-tight">
                 Fire. Flour.{' '}
                 <span className="block italic font-normal text-tomato-500">
                   Forty-Eight
@@ -309,8 +309,8 @@ export default function HomePage() {
             </div>
 
             {/* Right Interactive Photorealistic Pizza + Handwritten Annotation */}
-            <div className="lg:col-span-5 relative overflow-visible">
-              <div className="hidden sm:block absolute -top-2 left-2 z-20 -rotate-6 pointer-events-none">
+            <div className="md:col-span-5 relative overflow-visible">
+              <div className="hidden lg:block absolute -top-2 left-2 z-20 -rotate-6 pointer-events-none">
                 <p className="font-hand text-2xl text-mustard-300">
                   900°F oak-fired · move cursor →
                 </p>
@@ -318,7 +318,7 @@ export default function HomePage() {
 
               <HeroPizzaStage />
 
-              <div className="hidden lg:flex items-center justify-between border-t border-cream-200/15 pt-3 text-[11px] uppercase tracking-[0.2em] text-cream-200/50">
+              <div className="hidden md:flex items-center justify-between border-t border-cream-200/15 pt-3 text-[11px] uppercase tracking-[0.2em] text-cream-200/50">
                 <span>00 Caputo Dough · Fior Di Latte</span>
                 <span>Hand-Stretched</span>
               </div>

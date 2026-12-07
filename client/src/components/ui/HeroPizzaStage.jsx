@@ -19,12 +19,11 @@ export default function HeroPizzaStage() {
     if (!stage || !disc) return undefined;
 
     const ctx = gsap.context(() => {
-      gsap.from(disc, {
-        scale: 0.9,
-        opacity: 0,
-        duration: 1.1,
-        ease: 'power3.out',
-      });
+      gsap.fromTo(
+        disc,
+        { scale: 0.94 },
+        { scale: 1, duration: 0.9, ease: 'power3.out' }
+      );
 
       gsap.to(disc, {
         rotation: 18,
@@ -86,7 +85,7 @@ export default function HeroPizzaStage() {
       {/* Interactive 3D-Perspective Pizza Visual (Unclipped) */}
       <div
         ref={discRef}
-        className="relative w-full max-w-[340px] sm:max-w-[440px] lg:max-w-[500px] aspect-square will-change-transform"
+        className="relative w-full max-w-[300px] sm:max-w-[360px] md:max-w-[380px] lg:max-w-[460px] xl:max-w-[500px] aspect-square will-change-transform"
       >
         <img
           src="/images/hero-pizza.jpg"

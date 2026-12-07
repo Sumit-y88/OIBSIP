@@ -13,10 +13,12 @@ function getResendClient() {
 
 async function sendMail({ to, subject, text, html }, { throwOnError = false } = {}) {
   try {
-    if (env.NODE_ENV !== 'test' && env.RESEND_KEY) {
+    const useSmtp = Boolean(env.SMTP_USER && env.SMTP_PASS);
+
+    if (!useSmtp && env.NODE_ENV !== 'test' && env.RESEND_KEY) {
       const resend = getResendClient();
       const fromAddress = env.EMAIL_FROM.includes('.test')
-        ? 'Pizza App <onboarding@resend.dev>'
+        ? 'SliceRush <onboarding@resend.dev>'
         : env.EMAIL_FROM;
 
       const { data, error } = await resend.emails.send({
@@ -42,8 +44,8 @@ async function sendMail({ to, subject, text, html }, { throwOnError = false } = 
       text,
       html,
     });
-    if (env.NODE_ENV === 'development') {
-      console.log(`\n[Email:DevPreview] To: ${to} | Subject: ${subject}\n${text}\n`);
+    if (env.NODE_ENV !== 'test') {
+      console.log(`[Email:SMTP] Sent "${subject}" to ${to} (id: ${info?.messageId || 'ok'})`);
     }
     return info;
   } catch (err) {

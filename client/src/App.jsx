@@ -24,6 +24,7 @@ import CartPage from './pages/user/CartPage';
 import CheckoutPage from './pages/user/CheckoutPage';
 import OrderConfirmationPage from './pages/user/OrderConfirmationPage';
 import OrderDetailPage from './pages/user/OrderDetailPage';
+import ProfilePage from './pages/user/ProfilePage';
 
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminInventoryPage from './pages/admin/AdminInventoryPage';
@@ -52,6 +53,7 @@ export function AppRoutes() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/order-confirmation/:id" element={<OrderConfirmationPage />} />
           <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 

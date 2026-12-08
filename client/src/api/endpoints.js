@@ -8,6 +8,8 @@ export const authApi = {
   forgotPassword: (data) => api.post('/auth/forgot-password', data).then((r) => r.data),
   resetPassword: (data) => api.post('/auth/reset-password', data).then((r) => r.data),
   me: () => api.get('/auth/me').then((r) => r.data),
+  updateProfile: (data) => api.patch('/auth/me', data).then((r) => r.data),
+  changePassword: (data) => api.patch('/auth/password', data).then((r) => r.data),
 };
 
 export const customerApi = {

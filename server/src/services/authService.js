@@ -219,6 +219,41 @@ async function getProfile(userId) {
   };
 }
 
+async function updateProfile(userId, { name }) {
+  const user = await User.findById(userId);
+  if (!user) {
+    throw new ApiError(404, 'NOT_FOUND', 'User not found');
+  }
+  user.name = name.trim();
+  await user.save();
+  return {
+    user: {
+      ...formatUserResponse(user),
+      isEmailVerified: user.isEmailVerified,
+    },
+  };
+}
+
+async function changePassword(userId, { currentPassword, newPassword }) {
+  const user = await User.findById(userId).select('+passwordHash');
+  if (!user) {
+    throw new ApiError(404, 'NOT_FOUND', 'User not found');
+  }
+
+  const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!isMatch) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'Current password is incorrect');
+  }
+
+  if (currentPassword === newPassword) {
+    throw new ApiError(400, 'VALIDATION_ERROR', 'New password must be different from current password');
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  await user.save();
+  return { message: 'Password updated successfully' };
+}
+
 module.exports = {
   register,
   verifyEmail,
@@ -228,4 +263,6 @@ module.exports = {
   forgotPassword,
   resetPassword,
   getProfile,
+  updateProfile,
+  changePassword,
 };

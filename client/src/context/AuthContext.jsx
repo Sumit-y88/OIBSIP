@@ -31,6 +31,11 @@ export function AuthProvider({ children }) {
     setUser(userData);
   }, []);
 
+  const updateUser = useCallback((userData) => {
+    localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+    setUser(userData);
+  }, []);
+
   const logoutUser = useCallback(() => {
     localStorage.removeItem(USER_TOKEN_KEY);
     localStorage.removeItem(USER_DATA_KEY);
@@ -59,6 +64,7 @@ export function AuthProvider({ children }) {
         token,
         isAuthenticated: Boolean(token && user?.role === 'user'),
         loginUser,
+        updateUser,
         logoutUser,
         adminUser,
         adminToken,

@@ -75,7 +75,27 @@ router.post(
   validate({ body: resetPasswordSchema }),
   authController.resetPassword
 );
+const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+  })
+  .strict();
+
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordSchema,
+  })
+  .strict();
+
 router.get('/me', requireAuth, authController.getMe);
+router.patch('/me', requireAuth, validate({ body: updateProfileSchema }), authController.updateMe);
+router.patch(
+  '/password',
+  requireAuth,
+  validate({ body: changePasswordSchema }),
+  authController.changePassword
+);
 
 module.exports = {
   authRouter: router,

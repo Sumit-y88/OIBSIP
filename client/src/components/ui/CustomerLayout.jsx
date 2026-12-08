@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LogOut, ShoppingBag } from 'lucide-react';
+import { LogOut, ShoppingBag, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import BrandMark from './BrandMark';
@@ -60,13 +60,25 @@ export default function CustomerLayout() {
                 </span>
               )}
             </NavLink>
+            <NavLink to="/profile" className={navClass}>
+              {({ isActive }) => (
+                <span className="inline-flex flex-col items-center">
+                  <span>Profile</span>
+                  {isActive && <span className="mt-1 h-0.5 w-full bg-tomato-600" />}
+                </span>
+              )}
+            </NavLink>
           </nav>
 
           <div className="flex items-center gap-3 text-xs">
             {user?.name && (
-              <span className="hidden lg:inline uppercase tracking-wider text-cream-200/70">
-                {user.name}
-              </span>
+              <NavLink
+                to="/profile"
+                className="hidden lg:inline-flex items-center gap-1.5 uppercase tracking-wider text-cream-200/75 hover:text-mustard-400 transition-colors"
+              >
+                <User className="h-3.5 w-3.5" />
+                <span>{user.name}</span>
+              </NavLink>
             )}
             <button
               type="button"
@@ -80,7 +92,7 @@ export default function CustomerLayout() {
         </div>
 
         {/* Clean Mobile Sub-Nav */}
-        <nav className="md:hidden grid grid-cols-3 border-t border-cream-200/10 bg-charcoal-900 text-center">
+        <nav className="md:hidden grid grid-cols-4 border-t border-cream-200/10 bg-charcoal-900 text-center">
           <NavLink to="/dashboard" className={navClass}>
             Menu
           </NavLink>
@@ -88,7 +100,7 @@ export default function CustomerLayout() {
             Studio
           </NavLink>
           <NavLink to="/cart" className={navClass}>
-            <span className="inline-flex items-center justify-center gap-1.5">
+            <span className="inline-flex items-center justify-center gap-1">
               <span>Cart</span>
               {totalCount > 0 && (
                 <span className="inline-flex items-center justify-center rounded-full bg-tomato-600 text-cream-100 px-1.5 py-0.5 text-[10px] font-bold tabular-nums">
@@ -96,6 +108,9 @@ export default function CustomerLayout() {
                 </span>
               )}
             </span>
+          </NavLink>
+          <NavLink to="/profile" className={navClass}>
+            Profile
           </NavLink>
         </nav>
       </header>

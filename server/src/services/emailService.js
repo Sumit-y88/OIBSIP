@@ -11,8 +11,46 @@ function getResendClient() {
   return resendClient;
 }
 
+function parseSender(fromHeader) {
+  const match = String(fromHeader || '').match(/^(.*)<([^>]+)>$/);
+  if (match) {
+    return {
+      name: match[1].trim() || 'SliceRush',
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'SliceRush', email: String(fromHeader || '').trim() };
+}
+
 async function sendMail({ to, subject, text, html }, { throwOnError = false } = {}) {
   try {
+    if (env.NODE_ENV !== 'test' && env.BREVO_API_KEY) {
+      const sender = parseSender(env.EMAIL_FROM);
+      const recipients = (Array.isArray(to) ? to : [to]).map((email) => ({ email }));
+      const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          'content-type': 'application/json',
+          'api-key': env.BREVO_API_KEY,
+        },
+        body: JSON.stringify({
+          sender,
+          to: recipients,
+          subject,
+          htmlContent: html,
+          textContent: text,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || `Brevo API error (${response.status})`);
+      }
+      console.log(`[Email:Brevo] Sent "${subject}" to ${to} (id: ${data.messageId || 'ok'})`);
+      return data;
+    }
+
     const useSmtp = Boolean(env.SMTP_USER && env.SMTP_PASS);
 
     if (!useSmtp && env.NODE_ENV !== 'test' && env.RESEND_KEY) {

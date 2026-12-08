@@ -21,6 +21,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   EMAIL_FROM: z.string().default('Pizza App <onboarding@resend.dev>'),
+  BREVO_API_KEY: z.string().optional().default(''),
   RESEND_API: z.string().optional().default(''),
   RESEND_API_KEY: z.string().optional().default(''),
   ADMIN_ALERT_EMAIL: z.string().email().optional().or(z.literal('')).default(''),

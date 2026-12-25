@@ -26,21 +26,34 @@ Admins get a dedicated dashboard to manage inventory, move orders through the ki
 
 > Built as the final-level full-stack project of the **Oasis Infobyte Internship Program (OIBSIP)**.
 
-### 📸 Screenshots
+## 📸 Screenshots
 
-![SliceRush Homepage](docs/screenshots/homepage.jpg)
+### Homepage
+![Homepage](docs/screenshots/homepage.jpg)
 
-| Signature Menu | Customer Dashboard | Custom Pizza Studio |
-|---|---|---|
-| ![Signature Menu](docs/screenshots/menu-page.png) | ![Customer Dashboard](docs/screenshots/dashboard.png) | ![Custom Pizza Studio](docs/screenshots/custom-pizza-page.png) |
+### Signature Menu
+![Signature Menu](docs/screenshots/menu-page.png)
 
-| Cart & Summary | Registration | Admin Sign In |
-|---|---|---|
-| ![Cart](docs/screenshots/cart-page.png) | ![Register](docs/screenshots/register-page.png) | ![Admin Login](docs/screenshots/admin-login-page.png) |
+### Customer Dashboard
+![Customer Dashboard](docs/screenshots/dashboard.png)
 
-| Admin Orders Board | Admin Inventory |
-|---|---|
-| ![Admin Orders](docs/screenshots/admin-dashboard.png) | ![Admin Inventory](docs/screenshots/inventory.png) |
+### Custom Pizza Studio
+![Custom Pizza Studio](docs/screenshots/custom-pizza-page.png)
+
+### Cart
+![Cart](docs/screenshots/cart-page.png)
+
+### Registration
+![Registration](docs/screenshots/register-page.png)
+
+### Admin Sign In
+![Admin Sign In](docs/screenshots/admin-login-page.png)
+
+### Admin Orders Board
+![Admin Orders Board](docs/screenshots/admin-dashboard.png)
+
+### Admin Inventory
+![Admin Inventory](docs/screenshots/inventory.png)
 
 ---
 

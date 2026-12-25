@@ -4,14 +4,14 @@
   "private": true,
   "description": "MERN Stack Pizza Delivery Platform with Razorpay (Test Mode)",
   "scripts": {
-    "server": "npm --prefix server run dev",
-    "server:start": "npm --prefix server start",
-    "server:test": "npm --prefix server test",
-    "server:seed": "npm --prefix server run seed",
-    "server:lint": "npm --prefix server run lint",
-    "client": "npm --prefix client run dev",
-    "client:build": "npm --prefix client run build",
-    "client:test": "npm --prefix client test",
-    "client:lint": "npm --prefix client run lint"
+    "server": "npm --prefix WebDev-L3-PizzaDelivery/backend run dev",
+    "server:start": "npm --prefix WebDev-L3-PizzaDelivery/backend start",
+    "server:test": "npm --prefix WebDev-L3-PizzaDelivery/backend test",
+    "server:seed": "npm --prefix WebDev-L3-PizzaDelivery/backend run seed",
+    "server:lint": "npm --prefix WebDev-L3-PizzaDelivery/backend run lint",
+    "client": "npm --prefix WebDev-L3-PizzaDelivery/frontend run dev",
+    "client:build": "npm --prefix WebDev-L3-PizzaDelivery/frontend run build",
+    "client:test": "npm --prefix WebDev-L3-PizzaDelivery/frontend test",
+    "client:lint": "npm --prefix WebDev-L3-PizzaDelivery/frontend run lint"
   }
 }

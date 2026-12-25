@@ -152,32 +152,34 @@ Status changes only move **forward**, and every transition is recorded in the or
 
 ```
 OIBSIP/
-├── package.json              # Root convenience scripts
-├── client/                   # React + Vite frontend
-│   ├── vercel.json           # SPA rewrite for client-side routes
-│   ├── public/images/        # Hero, craft & menu photography
-│   └── src/
-│       ├── api/              # Axios instance + endpoint map
-│       ├── components/       # UI kit (HeroPizzaStage, PizzaLoader, PizzaVisual, Footer), admin layout, order stepper
-│       ├── context/          # Auth, Cart, Socket providers
-│       ├── hooks/            # useCustomerOrders, useLenisGsap
-│       ├── pages/            # public/ (Home, Terms, PaymentTerms), auth/, user/ (Dashboard, Builder, Cart, Checkout, Profile, Orders), admin/
-│       ├── routes/           # ProtectedRoute, AdminRoute
-│       ├── tests/            # Vitest + RTL
-│       └── utils/            # money + date helpers
-└── server/                   # Express API
-    ├── docs/openapi.yaml     # OpenAPI 3.0 spec
-    ├── tests/                # Jest + Supertest suites
-    └── src/
-        ├── config/           # env (Zod-validated), db, mailer, razorpay
-        ├── controllers/      # Thin HTTP handlers
-        ├── services/         # Business logic (auth, pricing, orders, payments, inventory, email)
-        ├── models/           # User, InventoryItem, PizzaVariety, Order, StockLog, Counter
-        ├── routes/           # auth, customer, payments, admin
-        ├── middleware/       # auth, role, validate, rateLimit, errorHandler
-        ├── jobs/             # lowStockJob, cleanupJob
-        ├── sockets/          # Authenticated Socket.IO server
-        └── seed/             # Admin user + inventory + pizza varieties
+├── package.json                      # Root convenience scripts
+├── docs/screenshots/                 # Application screenshots
+└── WebDev-L3-PizzaDelivery/
+    ├── frontend/                     # React + Vite frontend
+    │   ├── vercel.json               # SPA rewrite for client-side routes
+    │   ├── public/images/            # Hero, craft & menu photography
+    │   └── src/
+    │       ├── api/                  # Axios instance + endpoint map
+    │       ├── components/           # UI kit (HeroPizzaStage, PizzaLoader, PizzaVisual, Footer), admin layout, order stepper
+    │       ├── context/              # Auth, Cart, Socket providers
+    │       ├── hooks/                # useCustomerOrders, useLenisGsap
+    │       ├── pages/                # public/ (Home, Terms, PaymentTerms), auth/, user/ (Dashboard, Builder, Cart, Checkout, Profile, Orders), admin/
+    │       ├── routes/               # ProtectedRoute, AdminRoute
+    │       ├── tests/                # Vitest + RTL
+    │       └── utils/                # money + date helpers
+    └── backend/                      # Express API
+        ├── docs/openapi.yaml         # OpenAPI 3.0 spec
+        ├── tests/                    # Jest + Supertest suites
+        └── src/
+            ├── config/               # env (Zod-validated), db, mailer, razorpay
+            ├── controllers/          # Thin HTTP handlers
+            ├── services/             # Business logic (auth, pricing, orders, payments, inventory, email)
+            ├── models/               # User, InventoryItem, PizzaVariety, Order, StockLog, Counter
+            ├── routes/               # auth, customer, payments, admin
+            ├── middleware/           # auth, role, validate, rateLimit, errorHandler
+            ├── jobs/                 # lowStockJob, cleanupJob
+            ├── sockets/              # Authenticated Socket.IO server
+            └── seed/                 # Admin user + inventory + pizza varieties
 ```
 
 ---
@@ -196,8 +198,8 @@ OIBSIP/
 git clone https://github.com/Sumit-y88/OIBSIP.git
 cd OIBSIP
 
-npm --prefix server install
-npm --prefix client install
+npm --prefix WebDev-L3-PizzaDelivery/backend install
+npm --prefix WebDev-L3-PizzaDelivery/frontend install
 ```
 
 ### 2. Start MongoDB as a replica set
@@ -218,8 +220,8 @@ The default `MONGODB_URI` in `.env.example` (`mongodb://localhost:27017/pizza_ap
 ### 3. Configure environment variables
 
 ```bash
-cp server/.env.example server/.env
-cp client/.env.example client/.env
+cp WebDev-L3-PizzaDelivery/backend/.env.example WebDev-L3-PizzaDelivery/backend/.env
+cp WebDev-L3-PizzaDelivery/frontend/.env.example WebDev-L3-PizzaDelivery/frontend/.env
 ```
 
 At minimum, set these in `server/.env`:
@@ -270,7 +272,7 @@ Health check: `GET http://localhost:5000/api/health`
 
 ## 🔐 Environment Variables
 
-### Server (`server/.env`)
+### Server (`WebDev-L3-PizzaDelivery/backend/.env`)
 
 | Variable | Required | Default | Description |
 |----------|:--------:|---------|-------------|
@@ -300,7 +302,7 @@ Health check: `GET http://localhost:5000/api/health`
 **Email provider priority:** Brevo (`BREVO_API_KEY`) → Resend (`RESEND_API_KEY`) → SMTP (`SMTP_USER` + `SMTP_PASS`) → console log.
 Note that Resend's sandbox sender (`onboarding@resend.dev`) can only deliver to your own account email until you verify a domain, and Render's free tier blocks outbound SMTP ports (`587`/`465`)—so use Brevo or Resend HTTPS APIs in production.
 
-### Client (`client/.env`)
+### Client (`WebDev-L3-PizzaDelivery/frontend/.env`)
 
 | Variable | Default | Description |
 |----------|---------|-------------|

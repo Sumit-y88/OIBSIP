@@ -89,6 +89,18 @@ async function createCheckoutOrder({ userId, items, deliveryAddress }) {
   order.payment.razorpayOrderId = rzpOrder.id;
   await order.save();
 
+  await User.findByIdAndUpdate(userId, {
+    phone: deliveryAddress.phone,
+    savedAddress: {
+      fullName: deliveryAddress.fullName,
+      phone: deliveryAddress.phone,
+      line1: deliveryAddress.line1,
+      line2: deliveryAddress.line2 || '',
+      city: deliveryAddress.city,
+      pincode: deliveryAddress.pincode,
+    },
+  });
+
   return {
     orderId: order._id.toString(),
     orderNumber,

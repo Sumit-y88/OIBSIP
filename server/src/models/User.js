@@ -9,6 +9,19 @@ const userSchema = new mongoose.Schema(
       minlength: 2,
       maxlength: 60,
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    savedAddress: {
+      fullName: { type: String, trim: true, default: '' },
+      phone: { type: String, trim: true, default: '' },
+      line1: { type: String, trim: true, default: '' },
+      line2: { type: String, trim: true, default: '' },
+      city: { type: String, trim: true, default: '' },
+      pincode: { type: String, trim: true, default: '' },
+    },
     email: {
       type: String,
       required: true,

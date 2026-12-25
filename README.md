@@ -44,7 +44,8 @@ Admins get a dedicated dashboard to manage inventory, move orders through the ki
 - **Registration with email verification** (24-hour link), login, and password reset (1-hour link)
 - **Signature menu** — six pre-built pizzas, ready to add to cart
 - **Custom pizza builder** — pick a base, sauce, cheese, and up to **6 vegetables**; price updates from live inventory
-- **Cart & checkout** with a validated Indian delivery address (10-digit mobile, 6-digit pincode)
+- **Cart & checkout** with a validated Indian delivery address (10-digit mobile, 6-digit pincode) — automatically saved to your profile and pre-filled on future orders
+- **Customer profile (`/profile`)** — edit name, phone, and saved delivery address, change password, and browse filterable order history (`All` / `Active` / `Completed / Past`)
 - **Razorpay Checkout** for payment (test mode)
 - **Live order tracking** — a status stepper that updates instantly via Socket.IO
 - **Order history** and detailed order pages with human-readable order numbers (e.g. `PZ-20261207-0001`)
@@ -61,8 +62,8 @@ Admins get a dedicated dashboard to manage inventory, move orders through the ki
 - **Atomic stock deduction** inside a MongoDB transaction, only on *confirmed* payment
 - **HMAC signature verification** for both the client payment callback and the Razorpay webhook
 - **Scheduled jobs** (`node-cron`, `Asia/Kolkata`): low-stock alerts and auto-cancellation of abandoned unpaid orders
-- **Security hardening** — Helmet, CORS locked to the client origin, Mongo operator sanitising, strict Zod validation on every route, rate limiting on auth endpoints, bcrypt (12 rounds), hashed verification/reset tokens
-- **Cinematic landing page** — 3D hero (Three.js), GSAP animations, and Lenis smooth scrolling
+- **Security hardening** — Helmet, `trust proxy` support, CORS locked to the client origin, Mongo operator sanitising, strict Zod validation on every route, rate limiting on auth endpoints, bcrypt (12 rounds), hashed verification/reset tokens
+- **Editorial UI & motion** — photorealistic cursor-tilting hero stage, pizza-themed preloader, GSAP ScrollTrigger reveals, Lenis smooth scrolling, and responsive mobile/tablet/desktop layouts
 
 ---
 
@@ -70,11 +71,11 @@ Admins get a dedicated dashboard to manage inventory, move orders through the ki
 
 | Layer | Technologies |
 |-------|--------------|
-| **Frontend** | React 18, Vite, React Router 6, Tailwind CSS 3, React Hook Form + Zod, Axios, Socket.IO Client, React Hot Toast, Lucide Icons, Three.js, GSAP, Lenis |
+| **Frontend** | React 18, Vite, React Router 6, Tailwind CSS 3, React Hook Form + Zod, Axios, Socket.IO Client, React Hot Toast, Lucide Icons, GSAP, Lenis |
 | **Backend** | Node.js, Express 4, Mongoose 8, Socket.IO, Zod, JSON Web Tokens, bcryptjs, node-cron, Helmet, express-rate-limit, express-mongo-sanitize, Morgan |
 | **Database** | MongoDB 6+ (replica set required for transactions) |
 | **Payments** | Razorpay (Orders API, Checkout, Webhooks) — test mode |
-| **Email** | [Resend](https://resend.com) or any SMTP server via Nodemailer |
+| **Email** | [Brevo](https://www.brevo.com) (HTTPS API), [Resend](https://resend.com) (HTTPS API), or any SMTP server via Nodemailer |
 | **Testing** | Jest, Supertest, mongodb-memory-server (server) · Vitest, React Testing Library (client) |
 | **Tooling** | ESLint 9, Prettier |
 
@@ -134,13 +135,14 @@ Status changes only move **forward**, and every transition is recorded in the or
 OIBSIP/
 ├── package.json              # Root convenience scripts
 ├── client/                   # React + Vite frontend
-│   ├── public/images/        # Hero + menu photography
+│   ├── vercel.json           # SPA rewrite for client-side routes
+│   ├── public/images/        # Hero, craft & menu photography
 │   └── src/
 │       ├── api/              # Axios instance + endpoint map
-│       ├── components/       # UI kit, admin layout, order stepper
+│       ├── components/       # UI kit (HeroPizzaStage, PizzaLoader, PizzaVisual, Footer), admin layout, order stepper
 │       ├── context/          # Auth, Cart, Socket providers
 │       ├── hooks/            # useCustomerOrders, useLenisGsap
-│       ├── pages/            # public/ auth/ user/ admin/
+│       ├── pages/            # public/ (Home, Terms, PaymentTerms), auth/, user/ (Dashboard, Builder, Cart, Checkout, Profile, Orders), admin/
 │       ├── routes/           # ProtectedRoute, AdminRoute
 │       ├── tests/            # Vitest + RTL
 │       └── utils/            # money + date helpers
@@ -262,9 +264,10 @@ Health check: `GET http://localhost:5000/api/health`
 | `RAZORPAY_KEY_ID` | ✅ | — | Razorpay test key ID |
 | `RAZORPAY_KEY_SECRET` | ✅ | — | Razorpay test key secret |
 | `RAZORPAY_WEBHOOK_SECRET` | | `""` | Required for the webhook endpoint to accept events |
-| `RESEND_API_KEY` | | `""` | If set, emails are sent through Resend |
-| `EMAIL_FROM` | | `Pizza App <onboarding@resend.dev>` | Sender address |
-| `SMTP_HOST` / `SMTP_PORT` | | `smtp.ethereal.email` / `587` | SMTP fallback when Resend isn't configured |
+| `BREVO_API_KEY` | | `""` | If set, emails are sent over HTTPS via Brevo v3 API |
+| `RESEND_API_KEY` | | `""` | If set (and Brevo is unset), emails are sent through Resend |
+| `EMAIL_FROM` | | `Pizza App <onboarding@resend.dev>` | Sender address (`Name <email@domain>`) |
+| `SMTP_HOST` / `SMTP_PORT` | | `smtp.ethereal.email` / `587` | SMTP fallback when Brevo/Resend aren't configured |
 | `SMTP_USER` / `SMTP_PASS` | | `""` | SMTP credentials — if blank, emails are logged to the console |
 | `ADMIN_ALERT_EMAIL` | | `""` | Low-stock alert recipient (falls back to all admin users) |
 | `ADMIN_SEED_EMAIL` | | `admin@pizzaapp.test` | Email for the seeded admin |
@@ -275,8 +278,8 @@ Health check: `GET http://localhost:5000/api/health`
 | `GST_RATE` | | `0.05` | Tax rate applied to the subtotal |
 | `DELIVERY_FEE_PAISE` | | `3000` | Flat delivery fee in paise (₹30) |
 
-**Email provider priority:** Resend (if `RESEND_API_KEY` is set) → SMTP (if `SMTP_USER` and `SMTP_PASS` are set) → console log.
-Note that Resend's sandbox sender (`onboarding@resend.dev`) can only deliver to your own account email until you verify a domain.
+**Email provider priority:** Brevo (`BREVO_API_KEY`) → Resend (`RESEND_API_KEY`) → SMTP (`SMTP_USER` + `SMTP_PASS`) → console log.
+Note that Resend's sandbox sender (`onboarding@resend.dev`) can only deliver to your own account email until you verify a domain, and Render's free tier blocks outbound SMTP ports (`587`/`465`)—so use Brevo or Resend HTTPS APIs in production.
 
 ### Client (`client/.env`)
 
@@ -326,7 +329,9 @@ The full contract lives in [`server/docs/openapi.yaml`](server/docs/openapi.yaml
 | `POST` | `/auth/login` | Public | Customer login (10 attempts / 15 min) |
 | `POST` | `/auth/forgot-password` | Public | Send reset link |
 | `POST` | `/auth/reset-password` | Public | Set a new password |
-| `GET` | `/auth/me` | Authenticated | Current user |
+| `GET` | `/auth/me` | Authenticated | Current user (including saved phone & address) |
+| `PATCH` | `/auth/me` | Authenticated | Update name, phone, and saved delivery address |
+| `PATCH` | `/auth/password` | Authenticated | Change password (verifies current password) |
 
 </details>
 
@@ -383,9 +388,10 @@ Connect with `auth: { token: <JWT> }`. Admins join the `admins` room; customers 
 | `/verify-email` | Public | Email verification |
 | `/forgot-password` · `/reset-password` | Public | Password recovery |
 | `/terms` · `/payment-terms` | Public | Legal pages |
-| `/dashboard` | Customer | Menu and order history |
+| `/dashboard` | Customer | Menu and active/past orders |
 | `/build` | Customer | Custom pizza builder |
-| `/cart` → `/checkout` | Customer | Cart and Razorpay checkout |
+| `/cart` → `/checkout` | Customer | Cart and Razorpay checkout (auto-fills saved address) |
+| `/profile` | Customer | Edit name/address, change password, full order history |
 | `/order-confirmation/:id` · `/orders/:id` | Customer | Confirmation and live tracking |
 | `/admin/login` | Public | Admin sign in |
 | `/admin/orders` · `/admin/inventory` | Admin | Order board and inventory manager |
@@ -447,7 +453,7 @@ Server tests run against `mongodb-memory-server`, so they don't touch your devel
 - [ ] Order cancellation and refunds from the admin panel
 - [ ] Delivery partner assignment and live location
 - [ ] Coupons and promo codes
-- [ ] Cloud deployment guide (Render / Railway + Atlas + Vercel)
+- [x] Cloud deployment setup (Render + MongoDB Atlas + Vercel SPA rewrite)
 - [ ] CI pipeline running lint and tests on every push
 
 ---

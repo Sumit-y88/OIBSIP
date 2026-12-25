@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Lock, ShieldCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { customerApi } from '../../api/endpoints';
+import { authApi, customerApi } from '../../api/endpoints';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatPaise } from '../../utils/money';
@@ -41,10 +41,11 @@ const inputCls =
 
 export default function CheckoutPage() {
   const { items, toOrderPayload, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const navigate = useNavigate();
 
   const [quote, setQuote] = useState(null);
+  const [quoteError, setQuoteError] = useState('');
   const [loadingQuote, setLoadingQuote] = useState(true);
   const [pendingPayment, setPendingPayment] = useState(null);
   const [paymentFailed, setPaymentFailed] = useState(false);
@@ -52,11 +53,41 @@ export default function CheckoutPage() {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(addressSchema),
-    defaultValues: { fullName: user?.name || '' },
+    defaultValues: {
+      fullName: user?.savedAddress?.fullName || user?.name || '',
+      phone: user?.savedAddress?.phone || user?.phone || '',
+      line1: user?.savedAddress?.line1 || '',
+      line2: user?.savedAddress?.line2 || '',
+      city: user?.savedAddress?.city || '',
+      pincode: user?.savedAddress?.pincode || '',
+    },
   });
+
+  useEffect(() => {
+    authApi
+      .me()
+      .then((data) => {
+        if (!data?.user) return;
+        updateUser({ ...user, ...data.user });
+        const addr = data.user.savedAddress;
+        if (addr) {
+          reset({
+            fullName: addr.fullName || data.user.name || '',
+            phone: addr.phone || data.user.phone || '',
+            line1: addr.line1 || '',
+            line2: addr.line2 || '',
+            city: addr.city || '',
+            pincode: addr.pincode || '',
+          });
+        }
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (items.length === 0) {
@@ -64,10 +95,15 @@ export default function CheckoutPage() {
       return;
     }
     setLoadingQuote(true);
+    setQuoteError('');
     customerApi
       .quoteOrder(toOrderPayload())
       .then((data) => setQuote(data))
-      .catch((err) => toast.error(err.response?.data?.message || 'Failed to calculate quote'))
+      .catch((err) => {
+        const msg = err.response?.data?.message || 'Failed to calculate quote';
+        setQuoteError(msg);
+        toast.error(msg);
+      })
       .finally(() => setLoadingQuote(false));
   }, [items, toOrderPayload]);
 
@@ -125,6 +161,11 @@ export default function CheckoutPage() {
         items: toOrderPayload(),
         deliveryAddress: address,
       });
+      updateUser({
+        ...user,
+        phone: address.phone,
+        savedAddress: address,
+      });
       setPendingPayment(checkoutData);
       await openRazorpayModal(checkoutData);
     } catch (err) {
@@ -159,6 +200,25 @@ export default function CheckoutPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-6">
+          {quoteError && (
+            <div className="border border-tomato-600 bg-tomato-50 p-5 text-sm text-tomato-900 space-y-3">
+              <p className="font-bold">Could not verify your cart items ({quoteError})</p>
+              <p className="text-xs text-tomato-800">
+                Your cart may contain an item from an earlier session or database. Clear your cart and re-add your pizza from the menu.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  clearCart();
+                  navigate('/dashboard');
+                }}
+                className="bg-tomato-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-cream-100 hover:bg-tomato-700"
+              >
+                Clear Cart &amp; Browse Menu
+              </button>
+            </div>
+          )}
+
           {quote && !quote.isAvailable && (
             <div className="border border-tomato-600 bg-tomato-50 p-5 text-sm text-tomato-900">
               <p className="font-bold">Some ingredients in your cart are currently unavailable:</p>
@@ -181,9 +241,16 @@ export default function CheckoutPage() {
             className="border border-charcoal-900/15 bg-cream-50 p-6 sm:p-8 space-y-5"
             noValidate
           >
-            <h2 className="font-display text-2xl font-bold text-charcoal-900 border-b border-charcoal-900/10 pb-3">
-              Delivery Address
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-charcoal-900/10 pb-3">
+              <h2 className="font-display text-2xl font-bold text-charcoal-900">
+                Delivery Address
+              </h2>
+              {user?.savedAddress?.line1 && (
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-basil-700">
+                  ✓ Pre-filled from saved profile
+                </span>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>

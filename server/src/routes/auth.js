@@ -75,9 +75,33 @@ router.post(
   validate({ body: resetPasswordSchema }),
   authController.resetPassword
 );
+const savedAddressSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(80).optional(),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number'),
+    line1: z.string().trim().min(3).max(200),
+    line2: z.string().trim().max(200).optional().default(''),
+    city: z.string().trim().min(2).max(80),
+    pincode: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, 'Enter a valid 6-digit pincode'),
+  })
+  .strict();
+
 const updateProfileSchema = z
   .object({
-    name: z.string().trim().min(2).max(60),
+    name: z.string().trim().min(2).max(60).optional(),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number')
+      .optional()
+      .or(z.literal('')),
+    savedAddress: savedAddressSchema.optional(),
   })
   .strict();
 

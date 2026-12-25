@@ -18,11 +18,24 @@ function signAccessToken(user) {
 }
 
 function formatUserResponse(user) {
+  const addr = user.savedAddress;
+  const hasSavedAddress = Boolean(addr && (addr.line1 || addr.phone || addr.city));
   return {
     id: user._id.toString(),
     name: user.name,
     email: user.email,
     role: user.role,
+    phone: user.phone || addr?.phone || '',
+    savedAddress: hasSavedAddress
+      ? {
+          fullName: addr.fullName || user.name,
+          phone: addr.phone || user.phone || '',
+          line1: addr.line1 || '',
+          line2: addr.line2 || '',
+          city: addr.city || '',
+          pincode: addr.pincode || '',
+        }
+      : null,
   };
 }
 
@@ -219,12 +232,30 @@ async function getProfile(userId) {
   };
 }
 
-async function updateProfile(userId, { name }) {
+async function updateProfile(userId, { name, phone, savedAddress }) {
   const user = await User.findById(userId);
   if (!user) {
     throw new ApiError(404, 'NOT_FOUND', 'User not found');
   }
-  user.name = name.trim();
+  if (typeof name === 'string' && name.trim()) {
+    user.name = name.trim();
+  }
+  if (typeof phone === 'string') {
+    user.phone = phone.trim();
+  }
+  if (savedAddress) {
+    user.savedAddress = {
+      fullName: (savedAddress.fullName || user.name).trim(),
+      phone: (savedAddress.phone || user.phone || '').trim(),
+      line1: (savedAddress.line1 || '').trim(),
+      line2: (savedAddress.line2 || '').trim(),
+      city: (savedAddress.city || '').trim(),
+      pincode: (savedAddress.pincode || '').trim(),
+    };
+    if (savedAddress.phone) {
+      user.phone = savedAddress.phone.trim();
+    }
+  }
   await user.save();
   return {
     user: {

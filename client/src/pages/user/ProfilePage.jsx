@@ -12,8 +12,23 @@ import { formatPaise } from '../../utils/money';
 import { formatTimeIST } from '../../utils/date';
 import { STATUS_LABELS } from '../../components/orders/OrderStatusStepper';
 
-const nameSchema = z.object({
+const profileSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(60),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number')
+    .optional()
+    .or(z.literal('')),
+  line1: z.string().trim().max(200).optional().default(''),
+  line2: z.string().trim().max(200).optional().default(''),
+  city: z.string().trim().max(80).optional().default(''),
+  pincode: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Enter a valid 6-digit pincode')
+    .optional()
+    .or(z.literal('')),
 });
 
 const passwordSchema = z
@@ -54,8 +69,15 @@ export default function ProfilePage() {
     handleSubmit: handleNameSubmit,
     formState: { errors: nameErrors, isSubmitting: savingName },
   } = useForm({
-    resolver: zodResolver(nameSchema),
-    defaultValues: { name: user?.name || '' },
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user?.name || '',
+      phone: user?.savedAddress?.phone || user?.phone || '',
+      line1: user?.savedAddress?.line1 || '',
+      line2: user?.savedAddress?.line2 || '',
+      city: user?.savedAddress?.city || '',
+      pincode: user?.savedAddress?.pincode || '',
+    },
   });
 
   const {
@@ -69,11 +91,25 @@ export default function ProfilePage() {
 
   const onSaveName = async (values) => {
     try {
-      const data = await authApi.updateProfile({ name: values.name });
+      const payload = {
+        name: values.name,
+        phone: values.phone || '',
+      };
+      if (values.line1 && values.city && values.pincode && values.phone) {
+        payload.savedAddress = {
+          fullName: values.name,
+          phone: values.phone,
+          line1: values.line1,
+          line2: values.line2 || '',
+          city: values.city,
+          pincode: values.pincode,
+        };
+      }
+      const data = await authApi.updateProfile(payload);
       updateUser({ ...user, ...data.user });
-      toast.success('Profile name updated');
+      toast.success('Profile & delivery details saved');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to update name');
+      toast.error(err.response?.data?.message || 'Failed to update profile');
     }
   };
 
@@ -175,6 +211,91 @@ export default function ProfilePage() {
             )}
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="profile-phone"
+                className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5"
+              >
+                Phone (10 digits)
+              </label>
+              <input
+                id="profile-phone"
+                type="tel"
+                {...registerName('phone')}
+                className={inputCls}
+              />
+              {nameErrors.phone && (
+                <p className="mt-1 text-xs text-tomato-600">{nameErrors.phone.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-pincode"
+                className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5"
+              >
+                Pincode
+              </label>
+              <input
+                id="profile-pincode"
+                type="text"
+                {...registerName('pincode')}
+                className={inputCls}
+              />
+              {nameErrors.pincode && (
+                <p className="mt-1 text-xs text-tomato-600">{nameErrors.pincode.message}</p>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="profile-line1"
+              className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5"
+            >
+              Delivery Address Line 1
+            </label>
+            <input
+              id="profile-line1"
+              type="text"
+              {...registerName('line1')}
+              className={inputCls}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="profile-line2"
+                className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5"
+              >
+                Address Line 2 (Optional)
+              </label>
+              <input
+                id="profile-line2"
+                type="text"
+                {...registerName('line2')}
+                className={inputCls}
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="profile-city"
+                className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5"
+              >
+                City
+              </label>
+              <input
+                id="profile-city"
+                type="text"
+                {...registerName('city')}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-800 mb-1.5">
               Email Address
@@ -192,7 +313,7 @@ export default function ProfilePage() {
             disabled={savingName}
             className="bg-charcoal-950 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-cream-100 hover:bg-tomato-600 transition-colors disabled:opacity-60"
           >
-            {savingName ? 'Saving...' : 'Save Name'}
+            {savingName ? 'Saving...' : 'Save Details'}
           </button>
         </form>
 

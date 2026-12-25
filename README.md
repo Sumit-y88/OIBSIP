@@ -4,6 +4,8 @@
 
 **A full-stack MERN pizza ordering app with a custom pizza builder, Razorpay payments (test mode), live order tracking, and an admin inventory dashboard.**
 
+🌐 **Live Demo:** [slice-rush-pizza.vercel.app](https://slice-rush-pizza.vercel.app/)
+
 ![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
